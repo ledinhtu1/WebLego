@@ -1,0 +1,153 @@
+﻿@{
+    ViewData["Title"] = "Danh sách yêu thích";
+}
+<link href="~/css/product.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-3">
+        @Html.Partial("_AccountSidebar")
+    </div>
+    <div class="col-md-9">
+        <h2>Danh sách yêu thích</h2>
+        <div class="products-grid">
+            <div id="favoritesRenderArea">
+                <div>Đang tải...</div>
+            </div>
+            <div id="favoriteMsg" class="alert d-none"></div>
+        </div>
+    </div>
+</div>
+<style>
+    h2 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        padding: 20px 0 15px 0px;
+        align-self: start;
+        margin: 20px 0 20px 0;
+        text-align: left;
+    }
+
+    .products-grid {
+        margin-top: 20px;
+        margin-bottom: 50px;
+        width: 100%;
+    }
+
+    .product-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        justify-content: center;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .product-card {
+        width: 100%;
+        box-sizing: border-box;
+    }
+</style>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function showFavMsg(msg, success = true) {
+            let d = document.getElementById("favoriteMsg");
+            d.textContent = msg;
+            d.className = "alert " + (success ? "alert-success" : "alert-danger");
+            d.classList.remove("d-none");
+            setTimeout(() => d.classList.add("d-none"), 1800);
+        }
+        function ratingStars(rating) {
+            let html = '';
+            rating = rating || 0;
+            for (let j = 1; j <= 5; j++) {
+                if (j <= Math.floor(rating)) html += '<i class="bi bi-star-fill"></i>';
+                else if (j - rating < 1) html += '<i class="bi bi-star-half"></i>';
+                else html += '<i class="bi bi-star"></i>';
+            }
+            return html;
+        }
+        function priceHtml(p) {
+            const now = new Date();
+            let hasPromo = false;
+            if (p.discountPrice && p.promotionStartDate && p.promotionEndDate) {
+                const start = new Date(p.promotionStartDate);
+                const end = new Date(p.promotionEndDate);
+                hasPromo = start <= now && end >= now;
+            }
+            if (hasPromo) {
+                return `<span class="text-decoration-line-through text-muted me-2">${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>
+                        <span class="text-danger fw-bold">${Number(p.discountPrice).toLocaleString()}<span class="currency">₫</span></span>`;
+            }
+            return `<span>${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>`;
+        }
+        function renderFavorites(data) {
+            let html = '';
+            if (!data || !data.favorites || !data.favorites.length) {
+                html = `<div class="text-center">
+                            <p>Bạn chưa có sản phẩm yêu thích nào. Hãy lướt xem thêm các sản phẩm của chúng tôi và yêu thích những sản phẩm cho riêng bạn!</p>
+                            <a href="/Product/Index">Xem thêm sản phẩm</a>
+                        </div>`;
+            } else {
+                html += `<div class="product-row">`;
+                for (const p of data.favorites) {
+                    const img = (p.images.find(i => i.isMain) || p.images[0] || {}).imageUrl || '/images/placeholder.png';
+                    html += `
+                            <article class="product-card">
+                                <button class="favorite-btn" onclick="removeFavorite(${p.productId})">
+                                    <img src="/images/icon_loved.png" class="favorite-icon" />
+                                </button>
+                                <a href="/Product/Detail/${p.productId}" class="product-link">
+                                    <div class="product-image-wrapper">
+                                        <img src="${img}" class="product-image" />
+                                    </div>
+                                    <h2 class="product-name">${p.productName}</h2>
+                                </a>
+                                <p class="card-text">
+                                    <span class="text-warning">
+                                        ${ratingStars(p.rating)}
+                                    </span>
+                                    <span class="text-muted">(${(p.rating ?? 0).toFixed(1)})</span>
+                                </p>
+                                <p class="product-price">
+                                    ${priceHtml(p)}
+                                </p>
+                                <form action="/Cart/AddToCart" method="post">
+                                    <input type="hidden" name="productId" value="${p.productId}" />
+                                    <button type="submit" class="add-to-cart-btn" title="Thêm vào giỏ hàng">
+                                        <img src="/images/icon_addtocart.png" class="cart-icon default-icon" />
+                                        <img src="/images/icon_addtocart_hover.png" class="cart-icon hover-icon" />
+                                    </button>
+                                </form>
+                            </article>`;
+                }
+                html += `</div>`;
+            }
+            document.getElementById("favoritesRenderArea").innerHTML = html;
+        }
+        async function loadFavorites() {
+            let res = await fetch('/User/api/favorites');
+            let data = await res.json();
+            renderFavorites(data);
+        }
+        window.removeFavorite = function (productId) {
+            $.ajax({
+                url: "/User/api/favorite/toggle",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ productId: productId }),
+                success: function (response) {
+                    if (response.success) {
+                        showFavMsg("Đã xóa khỏi yêu thích!");
+                        loadFavorites();
+                    }
+                    else showFavMsg(response.message || "Vui lòng đăng nhập!", false);
+                },
+                error: function () {
+                    showFavMsg("Lỗi server!", false);
+                }
+            });
+        };
+        loadFavorites();
+    </script>
+}

@@ -1,0 +1,181 @@
+﻿@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+<link href="~/css/order.css" rel="stylesheet" />
+
+<div class="row">
+    <!-- Sidebar bên trái -->
+    <div class="col-md-3">
+        @Html.Partial("_AccountSidebar")
+    </div>
+    <div class="col-md-9">
+        <nav class="order-nav">
+            <ul id="orderNav">
+                <li data-status="all" class="active"><a href="javascript:;">Tất cả</a></li>
+                <li data-status="chờ giao hàng"><a href="javascript:;">Chờ giao hàng</a></li>
+                <li data-status="hoàn thành"><a href="javascript:;">Hoàn thành</a></li>
+                <li data-status="đã hủy"><a href="javascript:;">Đã hủy</a></li>
+                <li data-status="trả hàng/hoàn tiền"><a href="javascript:;">Trả hàng/Hoàn tiền</a></li>
+            </ul>
+        </nav>
+
+        <div class="orders-list" id="ordersList">
+            <div>Đang tải...</div>
+        </div>
+    </div>
+</div>
+<style>
+    .order-nav ul {
+        display: flex;
+        gap: 1rem;
+        background: #ffdb26;
+        padding: 0.75rem 1rem;
+        list-style: none;
+        margin-bottom: 1rem;
+    }
+
+        .order-nav ul li a {
+            color: #000;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .order-nav ul li.active a {
+            color: #fff;
+            background: #f9a825;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+    .orders-list {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .order-card {
+        border: 1px solid #ddd;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 6px;
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .vendor-logo {
+        height: 30px;
+        margin-right: 0.5rem;
+        vertical-align: middle;
+    }
+
+    .order-items .order-item {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid #eee;
+        padding: 0.5rem 0;
+    }
+
+    .item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        margin-right: 1rem;
+    }
+
+    .item-info h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .item-info p {
+        margin: 0;
+        color: #777;
+        font-size: 0.85rem;
+    }
+
+    .item-price {
+        margin-left: auto;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .order-footer {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-yellow {
+        background-color: #ffdb26;
+        border: none;
+        color: black;
+        padding: 0.5rem 1rem;
+        font-weight: 700;
+        border-radius: 4px;
+        text-decoration: none;
+        margin-left: 0.5rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let currentStatus = "all";
+        async function loadOrders(status) {
+            document.getElementById('ordersList').innerHTML = "Đang tải...";
+            let res = await fetch('/Order/api/list?statusFilter=' + encodeURIComponent(status));
+            let data = await res.json();
+            if (!data.success || !data.orders.length) {
+                document.getElementById('ordersList').innerHTML = "<p>Bạn chưa có đơn hàng nào.</p>";
+                return;
+            }
+            let html = "";
+            data.orders.forEach(order => {
+                html += `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-status" style="margin-left:auto">${order.orderStatus}</span>
+                        </div>
+                        <div class="order-items">`;
+                order.items.forEach(item => {
+                    html += `<div class="order-item">
+                            <img src="${item.imageUrl}" alt="${item.productName}" class="item-image" />
+                            <div class="item-info">
+                                <h3>${item.productName}</h3>
+                                <p>${item.quantity}</p>
+                            </div>
+                            <div class="item-price">${item.price.toLocaleString()}₫</div>
+                        </div>`;
+                });
+                html += `</div>
+                        <div class="order-footer">
+                            <div class="order-total">Thành tiền: <strong>${order.totalAmount.toLocaleString()}₫</strong></div>
+                            <div class="order-actions">
+                                <a href="/Order/Reorder?orderId=${order.orderId}" class="btn btn-yellow">Mua lại</a>
+                                <a href="/Order/ReturnOrExchange?orderId=${order.orderId}" class="btn btn-yellow">Đổi/Trả hàng</a>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('ordersList').innerHTML = html;
+        }
+        // Tab click event
+        document.querySelectorAll('#orderNav li').forEach(li => {
+            li.onclick = function () {
+                document.querySelectorAll('#orderNav li').forEach(_li => _li.classList.remove('active'));
+                this.classList.add('active');
+                currentStatus = this.getAttribute('data-status');
+                loadOrders(currentStatus);
+            }
+        });
+        // Init
+        loadOrders(currentStatus);
+    </script>
+}

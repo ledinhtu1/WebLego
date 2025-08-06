@@ -1,0 +1,203 @@
+﻿@{
+    ViewData["Title"] = "Địa chỉ của tôi";
+}
+<div class="row">
+    <div class="col-md-3">
+        @Html.Partial("_AccountSidebar")
+    </div>
+    <div class="col-md-9">
+        <button class="btn btn-danger mb-3" data-bs-toggle="modal" data-bs-target="#addAddressModal">+ Thêm địa chỉ mới</button>
+        <div id="addressList"><div>Đang tải...</div></div>
+        <div id="addressSuccess" class="alert alert-success d-none"></div>
+        <div id="addressError" class="alert alert-danger d-none"></div>
+    </div>
+</div>
+<!-- Modal thêm địa chỉ mới -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="addAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="addAddressForm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addAddressModalLabel">Thêm địa chỉ mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2"><label>Họ tên</label><input name="FullName" class="form-control" required /></div>
+                    <div class="mb-2"><label>Số điện thoại</label><input name="Phone" class="form-control" required /></div>
+                    <div class="mb-2"><label>Tỉnh/Thành</label><input name="Province" class="form-control" required /></div>
+                    <div class="mb-2"><label>Quận/Huyện</label><input name="District" class="form-control" required /></div>
+                    <div class="mb-2"><label>Phường/Xã</label><input name="Ward" class="form-control" required /></div>
+                    <div class="mb-2"><label>Địa chỉ cụ thể</label><input name="SpecificAddress" class="form-control" required /></div>
+                    <div class="mb-2">
+                        <label>Loại địa chỉ</label>
+                        <select name="AddressType" class="form-select">
+                            <option>Nhà riêng</option>
+                            <option>Văn phòng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Thêm</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        loadAddresses();
+
+        async function loadAddresses() {
+            try {
+                console.log("JS ĐÃ LOAD");
+                let res = await fetch('/User/api/addresses');
+                let text = await res.text();
+                let data = {};
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    // Nếu lỗi parse JSON (tức là bị trả về HTML), force reload hoặc thông báo lỗi
+                    console.error("Không phải JSON, có thể bị logout. Reload lại trang...");
+                    location.reload(); // hoặc window.location = '/Auth/Login';
+                    return;
+                }
+                if (data.success) renderAddresses(data.addresses);
+                else showAddressMessage(false, data.message || "Bạn chưa đăng nhập.");
+            } catch (e) {
+                showAddressMessage(false, "Lỗi kết nối server!");
+            }
+        }
+
+        function showAddressMessage(success, msg) {
+            let s = document.getElementById('addressSuccess'), e = document.getElementById('addressError');
+            if (success) {
+                s.textContent = msg;
+                s.classList.remove('d-none');
+                e.classList.add('d-none');
+                setTimeout(() => s.classList.add('d-none'), 2000);
+            } else {
+                e.textContent = msg;
+                e.classList.remove('d-none');
+                s.classList.add('d-none');
+            }
+        }
+        function renderAddresses(addresses) {
+            let html = '';
+            for (const addr of addresses) {
+                html += `
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <strong>${addr.fullName}</strong> | ${addr.phone}<br />
+                                ${addr.specificAddress}<br />
+                                ${addr.ward}, ${addr.district}, ${addr.province}<br />
+                                <small>Loại địa chỉ: ${addr.addressType}</small><br />
+                                ${addr.isDefault
+                        ? `<span class="badge bg-danger">Mặc định</span>`
+                        : `<button class="btn btn-sm btn-outline-secondary" onclick="setDefaultAddress(${addr.addressId})">Thiết lập mặc định</button>`
+                    }
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal-${addr.addressId}">
+                                    Cập nhật
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteAddress(${addr.addressId})">Xóa</button>
+                            </div>
+                        </div>
+                        ` + renderEditModal(addr);
+            }
+            document.getElementById("addressList").innerHTML = html;
+        }
+        function renderEditModal(addr) {
+            return `
+                    <div class="modal fade" id="editModal-${addr.addressId}" tabindex="-1" aria-labelledby="editModalLabel-${addr.addressId}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form class="editAddressForm" data-address-id="${addr.addressId}">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editModalLabel-${addr.addressId}">Cập nhật địa chỉ</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="AddressId" value="${addr.addressId}" />
+                                        <div class="mb-2"><label>Họ tên</label><input name="FullName" value="${addr.fullName}" class="form-control" required /></div>
+                                        <div class="mb-2"><label>Số điện thoại</label><input name="Phone" value="${addr.phone}" class="form-control" required /></div>
+                                        <div class="mb-2"><label>Tỉnh/Thành</label><input name="Province" value="${addr.province}" class="form-control" required /></div>
+                                        <div class="mb-2"><label>Quận/Huyện</label><input name="District" value="${addr.district}" class="form-control" required /></div>
+                                        <div class="mb-2"><label>Phường/Xã</label><input name="Ward" value="${addr.ward}" class="form-control" required /></div>
+                                        <div class="mb-2"><label>Địa chỉ cụ thể</label><input name="SpecificAddress" value="${addr.specificAddress}" class="form-control" required /></div>
+                                        <div class="mb-2"><label>Loại địa chỉ</label>
+                                            <select name="AddressType" class="form-select">
+                                                <option ${addr.addressType === "Nhà riêng" ? "selected" : ""}>Nhà riêng</option>
+                                                <option ${addr.addressType === "Văn phòng" ? "selected" : ""}>Văn phòng</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-primary">Cập nhật</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    `;
+        }
+
+        
+
+        window.setDefaultAddress = function (id) {
+            fetch('/User/api/addresses/setdefault', {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ addressId: id })
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    showAddressMessage(true, "Thiết lập mặc định thành công!");
+                    loadAddresses();
+                } else showAddressMessage(false, d.message || "Có lỗi!");
+            });
+        }
+        window.deleteAddress = function (id) {
+            if (!confirm('Xác nhận xóa địa chỉ?')) return;
+            fetch('/User/api/addresses/delete', {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ addressId: id })
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    showAddressMessage(true, "Xóa địa chỉ thành công!");
+                    loadAddresses();
+                } else showAddressMessage(false, d.message || "Có lỗi!");
+            });
+        }
+        document.getElementById("addAddressForm").onsubmit = function (e) {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(this).entries());
+            fetch('/User/api/addresses/add', {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    showAddressMessage(true, d.message || "Thêm thành công!");
+                    loadAddresses();
+                    $('#addAddressModal').modal('hide');
+                    this.reset();
+                } else showAddressMessage(false, d.message || "Có lỗi!");
+            });
+        };
+        $(document).on('submit', '.editAddressForm', function (e) {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(this).entries());
+            data.AddressId = parseInt($(this).attr('data-address-id'));
+            fetch('/User/api/addresses/update', {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    showAddressMessage(true, "Cập nhật địa chỉ thành công!");
+                    loadAddresses();
+                    $(`#editModal-${data.AddressId}`).modal('hide');
+                } else showAddressMessage(false, d.message || "Có lỗi!");
+            });
+        });
+    </script>
+}

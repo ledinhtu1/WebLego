@@ -1,0 +1,66 @@
+﻿@model WebLego.Models.ViewModel.ProductListViewModel
+@using System.Linq
+
+@{
+    ViewData["Title"] = Model.CategoryName;
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">@Model.CategoryName</h2>
+
+    <div id="productsRow" class="row">
+        @* ban đầu render tạm bằng Razor để F5 vẫn có content *@
+        @foreach (var p in Model.Products)
+        {
+            var img = p.ProductImages.FirstOrDefault(pi => pi.IsMain == true)?.ImageUrl;
+            var imgSrc = !string.IsNullOrEmpty(img) ? img : "/images/products/default.png";
+            <div class="col-md-3 mb-4">
+                <div class="card h-100">
+                    <img src="@Url.Content(imgSrc)"
+                         class="card-img-top"
+                         alt="@p.ProductName"
+                         style="height:200px;object-fit:cover;"
+                         onerror="this.onerror=null;this.src='/images/products/default.png';" />
+                    <div class="card-body text-center">
+                        <h5 class="card-title">@p.ProductName</h5>
+                        <p class="card-text">@p.Price.ToString("N0") ₫</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var catId = @Model.Products.FirstOrDefault()?.CategoryId ?? @Model.Products.FirstOrDefault()?.CategoryId ?? 0;
+            fetch(`/Category/api/@ViewBag.CurrentCategoryId`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) return;
+                    var row = document.getElementById('productsRow');
+                    row.innerHTML = '';
+                    data.products.forEach(p => {
+                        var col = document.createElement('div');
+                        col.className = 'col-md-3 mb-4';
+                        col.innerHTML = `
+                                  <div class="card h-100">
+                                    <img src="${p.ImageUrl}"
+                                         class="card-img-top"
+                                         alt="${p.ProductName}"
+                                         style="height:200px;object-fit:cover;"
+                                         onerror="this.onerror=null;this.src='/images/products/default.png';" />
+                                    <div class="card-body text-center">
+                                      <h5 class="card-title">${p.ProductName}</h5>
+                                      <p class="card-text">${p.Price.toLocaleString('vi-VN')} ₫</p>
+                                    </div>
+                                  </div>
+                                `;
+                        row.appendChild(col);
+                    });
+                })
+                .catch(console.error);
+        })();
+    </script>
+}

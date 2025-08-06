@@ -1,0 +1,32 @@
+﻿@model WebLego.DataSet.GdrService.Category
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<div class="card mb-4">
+    <div class="card-header bg-light font-weight-bold">Xóa danh mục</div>
+    <div class="card-body">
+        @* Hiện lỗi nếu có *@
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>@err.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <p>
+            Bạn có chắc muốn xóa danh mục
+            <strong>@Model.CategoryName</strong>
+            (ID: @Model.CategoryId)?
+        </p>
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CategoryId" />
+            <button type="submit" class="btn btn-danger">Xóa</button>
+            <a asp-action="Index" class="btn btn-secondary ml-2">Hủy</a>
+        </form>
+    </div>
+</div>

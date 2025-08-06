@@ -1,0 +1,60 @@
+﻿@inject Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper<dynamic> Html
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    Func<string, string, string> activeClass = (controller, action) =>
+        (controller == currentController && action == currentAction) ? "active-tab" : "";
+}
+
+<div class="account-sidebar">
+    <a asp-controller="User" asp-action="Profile" class="sidebar-item @activeClass("User", "Profile")">
+        <i class="bi bi-person"></i>
+        <span>Hồ sơ</span>
+    </a>
+
+    <a asp-controller="Order" asp-action="Index" class="sidebar-item @activeClass("Order", "Index")">
+        <i class="bi bi-truck"></i>
+        <span>Đơn hàng</span>
+    </a>
+    <a asp-controller="User" asp-action="Addresses" class="sidebar-item @activeClass("User", "Addresses")">
+        <i class="bi bi-geo-alt"></i>
+        <span>Địa chỉ</span>
+    </a>
+</div>
+
+<style>
+    .account-sidebar {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid #eee;
+        padding-right: 1rem;
+        background-color: #fff; /* Nền trắng */
+    }
+
+    .sidebar-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 10px 10px 10px 15px;
+        text-decoration: none;
+        color: black;
+        border-left: 3px solid transparent;
+        font-weight: 500;
+    }
+
+        .sidebar-item:hover {
+            background-color: #f9f9f9;
+            color: black; /* Thêm dòng này để giữ màu chữ */
+        }
+
+        .sidebar-item.active-tab {
+            border-left: 3px solid #FFC107; /* Màu vàng */
+            background-color: #fff;
+            font-weight: bold;
+        }
+
+        .sidebar-item i {
+            font-size: 1.2rem;
+        }
+</style>

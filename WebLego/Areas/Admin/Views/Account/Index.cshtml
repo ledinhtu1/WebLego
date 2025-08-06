@@ -1,0 +1,57 @@
+﻿@model WebLego.Areas.Admin.Models.AccountIndexPageVm
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-area="Admin" asp-controller="Account" asp-action="Index"
+      method="get" class="form-inline mb-3">
+    <input asp-for="Search" placeholder="Tên hoặc email..." class="form-control mr-2" />
+    <select asp-for="SelectedRoleId" asp-items="Model.Roles" class="form-control mr-2">
+        <option value="">-- Tất cả vai trò --</option>
+    </select>
+    <select asp-for="SelectedStatus" asp-items="Model.Statuses" class="form-control mr-2">
+        <option value="">-- Tất cả trạng thái --</option>
+    </select>
+    <button type="submit" class="btn btn-primary mr-2">Tìm kiếm</button>
+    <a asp-action="Index" class="btn btn-secondary">Reset</a>
+</form>
+
+<a asp-action="Create" class="btn btn-success mb-3">Tạo mới</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="thead-light">
+        <tr>
+            <th>#</th>
+            <th>Họ tên</th>
+            <th>Email</th>
+            <th>Vai trò</th>
+            <th>Cấp độ</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Model.Accounts.Count; i++)
+        {
+            var u = Model.Accounts[i];
+            <tr>
+                <td>@(i + 1)</td>
+                <td>@u.FullName</td>
+                <td>@u.Email</td>
+                <td>@u.RoleName</td>
+                <td>@u.Level</td>
+                <td>@u.Status</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@u.UserId" class="btn btn-sm btn-warning">Sửa</a>
+                    <form asp-action="Delete" asp-route-id="@u.UserId" method="post" class="d-inline"
+                          onsubmit="return confirm('Chắc chắn xóa?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        }
+    </tbody>
+</table>

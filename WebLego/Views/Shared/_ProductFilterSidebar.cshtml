@@ -1,0 +1,83 @@
+﻿<aside class="filter-sidebar">
+    <h3>Danh mục</h3>
+    <ul class="category-list">
+        <li>
+            <a asp-controller="Product" asp-action="Index"
+               asp-route-isPromotion="false"
+               class="category-link @((ViewBag.CurrentCategoryId == null && !(ViewBag.IsPromotion ?? false)) ? "active" : "")">
+                Tất cả
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Product" asp-action="Index" asp-route-id="1"
+               asp-route-isPromotion="@((ViewBag.IsPromotion ?? false) ? "true" : "false")"
+               class="category-link @(ViewBag.CurrentCategoryId == 1 ? "active" : "")">
+                Khu vườn kỳ diệu
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Product" asp-action="Index" asp-route-id="2"
+               asp-route-isPromotion="@((ViewBag.IsPromotion ?? false) ? "true" : "false")"
+               class="category-link @(ViewBag.CurrentCategoryId == 2 ? "active" : "")">
+                Kỳ quan kiến trúc
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Product" asp-action="Index" asp-route-id="3"
+               asp-route-isPromotion="@((ViewBag.IsPromotion ?? false) ? "true" : "false")"
+               class="category-link @(ViewBag.CurrentCategoryId == 3 ? "active" : "")">
+                Phép thuật Hogwarts
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Product" asp-action="Index" asp-route-id="4"
+               asp-route-isPromotion="@((ViewBag.IsPromotion ?? false) ? "true" : "false")"
+               class="category-link @(ViewBag.CurrentCategoryId == 4 ? "active" : "")">
+                Đường đua siêu xe
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Product" asp-action="Index" asp-route-id="5"
+               asp-route-isPromotion="@((ViewBag.IsPromotion ?? false) ? "true" : "false")"
+               class="category-link @(ViewBag.CurrentCategoryId == 5 ? "active" : "")">
+                Nhịp đập công trường
+            </a>
+        </li>
+    </ul>
+
+    <h3>Khuyến mãi</h3>
+    <ul class="category-list">
+        <li>
+            <a asp-controller="Product" asp-action="Index" asp-route-isPromotion="true"
+               class="category-link @((ViewBag.IsPromotion ?? false) ? "active" : "")">
+                Sản phẩm khuyến mãi
+            </a>
+        </li>
+    </ul>
+
+    <h3>Lọc theo giá</h3>
+    <form method="get" asp-controller="Product" asp-action="Index" id="priceFilterForm">
+        <input type="hidden" name="id" value="@ViewBag.CurrentCategoryId" />
+        <input type="hidden" name="isPromotion" value="@ViewBag.IsPromotion" />
+        <input type="hidden" name="search" value="@ViewBag.SearchTerm" />
+
+        <div class="mb-2">
+            <label for="minPrice">Từ (₫):</label>
+            <input type="number" id="minPrice" name="minPrice" class="form-control" value="@Context.Request.Query["minPrice"]" min="0" />
+        </div>
+
+        <div class="mb-2">
+            <label for="maxPrice">Đến (₫):</label>
+            <input type="number" id="maxPrice" name="maxPrice" class="form-control" value="@Context.Request.Query["maxPrice"]" min="0" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm mt-1">Áp dụng</button>
+        <button type="button" class="btn btn-secondary btn-sm mt-1 ms-2" id="resetFilter">Reset</button>
+    </form>
+</aside>
+
+<script>
+    document.getElementById("resetFilter").addEventListener("click", function () {
+        window.location.href = '/Product/Index';
+    });
+</script>

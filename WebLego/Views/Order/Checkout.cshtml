@@ -1,0 +1,178 @@
+﻿@{
+    ViewData["Title"] = "Thanh toán";
+}
+<h2>Thanh toán</h2>
+
+<form id="checkoutForm">
+    <input type="hidden" name="selectedProductIds" id="selectedProductIds" />
+
+    <!-- ĐỊA CHỈ NHẬN HÀNG -->
+    <div class="card mb-3">
+        <div class="card-header fw-bold">
+            <i class="bi bi-geo-alt-fill"></i> Địa chỉ nhận hàng
+        </div>
+        <div class="card-body" id="addressList">
+            <div>Đang tải...</div>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH SẢN PHẨM -->
+    <div class="card mb-3">
+        <div class="card-header fw-bold">
+            <i class="bi bi-box-seam"></i> Sản phẩm
+        </div>
+        <div class="card-body" id="cartList">
+            <div>Đang tải...</div>
+        </div>
+    </div>
+
+    <!-- MÃ GIẢM GIÁ -->
+    <div class="card mb-3">
+        <div class="card-header fw-bold">
+            <i class="bi bi-percent"></i> Mã giảm giá
+        </div>
+        <div class="card-body" id="discountInfo">
+            <div>Đang tải...</div>
+        </div>
+    </div>
+
+    <!-- PHƯƠNG THỨC THANH TOÁN -->
+    <div class="card mb-3">
+        <div class="card-header fw-bold">
+            <i class="bi bi-credit-card-2-front"></i> Phương thức thanh toán
+        </div>
+        <div class="card-body">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="paymentMethod" value="COD" id="paymentCOD" checked required>
+                <label class="form-check-label" for="paymentCOD">Thanh toán khi nhận hàng (COD)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="paymentMethod" value="VNPAY" id="paymentVNPAY">
+                <label class="form-check-label" for="paymentVNPAY">Thanh toán qua VNPAY</label>
+            </div>
+        </div>
+    </div>
+    <!-- TỔNG THANH TOÁN -->
+    <div class="card mb-3">
+        <div class="card-body text-end" id="totalInfo">
+            <div>Đang tải...</div>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-warning btn-lg">Đặt hàng</button>
+</form>
+
+@section Scripts {
+    <script>
+        let checkoutData = null;
+        // 1. Fetch checkout data from API
+        async function loadCheckoutData() {
+            let res = await fetch('/Cart/api/checkoutinfo');
+            let data = await res.json();
+            if (!data.success) {
+                document.getElementById('cartList').innerHTML = '<div class="text-danger">' + data.message + '</div>';
+                return;
+            }
+            checkoutData = data;
+            // 2. Render địa chỉ
+            let addrHtml = '';
+            if (data.addresses.length === 0)
+                addrHtml = '<div class="text-danger">Bạn chưa có địa chỉ nào. Vui lòng thêm trong hồ sơ.</div>';
+            else {
+                data.addresses.forEach(addr => {
+                    addrHtml += `<div class="form-check">
+                                    <input class="form-check-input" type="radio" name="selectedAddressId" value="${addr.addressId}" ${addr.isDefault ? 'checked' : ''} required>
+                                    <label class="form-check-label">
+                                        <strong>${addr.fullName}</strong> (+84) ${addr.phone} -
+                                        ${addr.specificAddress}, ${addr.ward}, ${addr.district}, ${addr.province}
+                                        ${addr.isDefault ? "<span class='badge bg-danger'>Mặc định</span>" : ""}
+                                    </label>
+                                </div>`;
+                });
+            }
+            document.getElementById('addressList').innerHTML = addrHtml;
+            // 3. Render cart
+            let cartHtml = `<table class="table"><thead>
+                            <tr>
+                                <th></th>
+                                <th>Tên sản phẩm</th>
+                                <th>Đơn giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                            </tr></thead><tbody>`;
+            let selectedIds = [];
+            data.cartItems.forEach(item => {
+                cartHtml += `<tr>
+                                <td><img src="${item.imageUrl}" width="70" /></td>
+                                <td>${item.productName}</td>
+                                <td>${item.price.toLocaleString()}₫</td>
+                                <td>${item.quantity}</td>
+                                <td>${item.total.toLocaleString()}₫</td>
+                            </tr>`;
+                selectedIds.push(item.productId);
+            });
+            cartHtml += '</tbody></table><div class="text-end"><strong>Tổng số tiền (' +
+                data.cartItems.length + ' sản phẩm):</strong> <span class="text-danger fw-bold">' +
+                data.subTotal.toLocaleString() + '₫</span></div>';
+            document.getElementById('cartList').innerHTML = cartHtml;
+            document.getElementById('selectedProductIds').value = selectedIds.join(',');
+            // 4. Mã giảm giá
+            document.getElementById('discountInfo').innerHTML = data.discountCode
+                ? `<p>Mã của bạn: <span class="fw-bold">${data.discountCode}</span> (Áp dụng tự động)</p>`
+                : `<p>Bạn chưa có mã giảm giá.</p>`;
+            // 5. Tổng thanh toán
+            let totalHtml = `
+                            <p><strong>Tổng tiền hàng:</strong> ${data.subTotal.toLocaleString()}₫</p>
+                            <p><strong>Phí vận chuyển:</strong> ${data.shippingFee.toLocaleString()}₫</p>`;
+            if (data.discountAmount && data.discountAmount > 0) {
+                totalHtml += `
+                                <p><strong>Mã giảm giá:</strong> ${data.discountCode}</p>
+                                <p><strong>Số tiền được giảm:</strong> -${data.discountAmount.toLocaleString()}₫</p>`;
+            }
+            totalHtml += `<p><strong>Tổng thanh toán:</strong> <span class="text-danger fs-5 fw-bold">${data.total.toLocaleString()}₫</span></p>`;
+            document.getElementById('totalInfo').innerHTML = totalHtml;
+        }
+
+        // 6. Đặt hàng
+        document.getElementById('checkoutForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            let selectedAddressId = Number(document.querySelector('input[name="selectedAddressId"]:checked')?.value);
+            let paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+            let selectedProductIds = document.getElementById('selectedProductIds').value
+                .split(',')
+                .map(x => parseInt(x))
+                .filter(x => !isNaN(x));
+
+            if (!selectedAddressId) {
+                alert("Vui lòng chọn địa chỉ nhận hàng!");
+                return;
+            }
+            if (!paymentMethod) {
+                alert("Vui lòng chọn phương thức thanh toán!");
+                return;
+            }
+            if (!selectedProductIds.length) {
+                alert("Bạn chưa chọn sản phẩm nào!");
+                return;
+            }
+
+            let res = await fetch('/Order/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    selectedAddressId: selectedAddressId,
+                    paymentMethod: paymentMethod,
+                    selectedProductIds: selectedProductIds
+                })
+            });
+            let result = await res.json();
+            if (result.success) {
+                window.location.href = "/Order";
+            } else {
+                alert(result.message || "Đặt hàng thất bại!");
+            }
+        });
+
+        // Init
+        loadCheckoutData();
+    </script>
+}

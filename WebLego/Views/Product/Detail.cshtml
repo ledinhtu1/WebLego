@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    var productId = Context.Request.RouteValues["id"];
+}
+
+<div id="productDetail">
+    <div>Đang tải dữ liệu...</div>
+</div>
+
+@section Scripts {
+    <script>
+        // Lấy id sản phẩm từ URL (hoặc truyền từ ViewBag nếu cần)
+        const productId = "@productId";
+        async function loadProductDetail() {
+            const res = await fetch(`/Product/api/detail/${productId}`);
+            const data = await res.json();
+            if (!data.success) {
+                document.getElementById("productDetail").innerHTML = `<p class="text-danger">${data.message || 'Không tìm thấy sản phẩm'}</p>`;
+                return;
+            }
+            const p = data.product;
+            let galleryHtml = '';
+            for (const img of p.images) {
+                galleryHtml += `<img src="${img.imageUrl || '/images/placeholder.png'}" alt="${p.productName}" class="product-image-gallery" style="max-width: 200px; margin: 10px;" />`;
+            }
+            let ratingHtml = '';
+            let rating = p.rating ?? 0;
+            for (let j = 1; j <= 5; j++) {
+                if (j <= Math.floor(rating)) ratingHtml += `<i class="bi bi-star-fill"></i>`;
+                else if (j - rating < 1) ratingHtml += `<i class="bi bi-star-half"></i>`;
+                else ratingHtml += `<i class="bi bi-star"></i>`;
+            }
+            document.getElementById("productDetail").innerHTML = `
+                    <h1>${p.productName}</h1>
+                    <div class="product-gallery">${galleryHtml}</div>
+                    <p><strong>Mô tả:</strong> ${p.description || 'Không có mô tả'}</p>
+                    <p><strong>Giá:</strong> ${p.discountPrice ? `<span class="text-decoration-line-through text-muted">${p.price?.toLocaleString()} ₫</span>
+                        <span class="text-danger fw-bold ms-2">${p.discountPrice?.toLocaleString()} ₫</span>`
+                    : `${p.price?.toLocaleString()} ₫`}</p>
+                    <p>
+                        <strong>Đánh giá:</strong>
+                        <span class="text-warning">${ratingHtml}</span>
+                        <span class="text-muted">(${(p.rating ?? 0).toFixed(1)})</span>
+                    </p>
+                    <p><strong>Đã bán:</strong> ${p.sold ?? 0}</p>
+                    <p><strong>Số mảnh ghép:</strong> ${p.pieceCount ? p.pieceCount.toLocaleString() : 'Chưa rõ'}</p>
+                    <p><strong>Độ tuổi:</strong> ${p.ageRange ?? ''}</p>
+                    <p><strong>Danh mục:</strong> ${p.categoryName ?? ''}</p>
+                `;
+        }
+        loadProductDetail();
+    </script>
+}

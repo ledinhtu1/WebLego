@@ -1,0 +1,184 @@
+﻿@{
+    ViewData["Title"] = "Danh sách sản phẩm khuyến mãi";
+}
+
+<link href="~/css/home.css" rel="stylesheet" />
+<link href="~/css/product.css" rel="stylesheet" />
+
+<div class="products-page">
+    <div class="page-container">
+        <h1 class="search-results-title">@ViewData["Title"]</h1>
+        <div class="content-wrapper">
+            <section class="products-grid">
+                <div class="text-center mb-3" id="promoCountdown" style="display:none;">
+                    <span class="countdown-label fw-bold">Khuyến mãi kết thúc sau:</span>
+                    <span id="countdown" class="fw-bold text-danger fs-5 ms-2"></span>
+                </div>
+                <div id="promotionProductsList"><div>Đang tải...</div></div>
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadPromotionProducts() {
+            let res = await fetch('/Product/api/list?isPromotion=true');
+            let data = await res.json();
+            if (!data.success || !data.products.length) {
+                document.getElementById("promotionProductsList").innerHTML = '<p class="text-center">Không có sản phẩm khuyến mãi nào.</p>';
+                document.getElementById("promoCountdown").style.display = "none";
+                return;
+            }
+            // Countdown
+            if (data.promoEndDate) {
+                document.getElementById("promoCountdown").style.display = "";
+                let promoEndDate = new Date(data.promoEndDate);
+                function updateCountdown() {
+                    let now = new Date();
+                    let distance = promoEndDate - now;
+                    if (distance <= 0) {
+                        document.getElementById("countdown").innerText = "Đã kết thúc";
+                        return;
+                    }
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    document.getElementById("countdown").innerText = `${days} ngày ${hours} giờ ${minutes} phút ${seconds} giây`;
+                }
+                updateCountdown();
+                setInterval(updateCountdown, 1000);
+            } else {
+                document.getElementById("promoCountdown").style.display = "none";
+            }
+            // Render sản phẩm
+            let html = '<div class="product-row">';
+            for (const p of data.products) {
+                let img = p.images.find(i => i.isMain)?.imageUrl || "/images/placeholder.png";
+                let ratingHtml = '';
+                let rating = p.rating ?? 0;
+                for (let j = 1; j <= 5; j++) {
+                    if (j <= Math.floor(rating)) ratingHtml += `<i class="bi bi-star-fill"></i>`;
+                    else if (j - rating < 1) ratingHtml += `<i class="bi bi-star-half"></i>`;
+                    else ratingHtml += `<i class="bi bi-star"></i>`;
+                }
+                html += `
+                <article class="product-card">
+                    <button class="favorite-btn" type="button">
+                        <img src="/images/icon_heart.png" class="favorite-icon" alt="Yêu thích" />
+                    </button>
+                    <a href="/Product/Detail/${p.productId}" class="product-link">
+                        <div class="product-image-wrapper">
+                            <img src="${img}" class="product-image" alt="${p.productName}" />
+                        </div>
+                        <h2 class="product-name">${p.productName}</h2>
+                    </a>
+                    <p class="card-text">
+                        <span class="text-warning">${ratingHtml}</span>
+                        <span class="text-muted">(${(p.rating ?? 0).toFixed(1)})</span>
+                    </p>
+                    <p class="product-price">
+                        <span class="text-decoration-line-through text-muted me-2">${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>
+                        <span class="text-danger fw-bold">${Number(p.discountPrice).toLocaleString()}<span class="currency">₫</span></span>
+                    </p>
+                    <form action="/Cart/AddToCart" method="post">
+                        <input type="hidden" name="productId" value="${p.productId}" />
+                        <button type="submit" class="add-to-cart-btn" title="Thêm vào giỏ hàng">
+                            <img src="/images/icon_addtocart.png" class="cart-icon default-icon" />
+                            <img src="/images/icon_addtocart_hover.png" class="cart-icon hover-icon" />
+                        </button>
+                    </form>
+                </article>
+                `;
+            }
+            html += '</div>';
+            document.getElementById("promotionProductsList").innerHTML = html;
+        }
+        loadPromotionProducts();
+    </script>
+}
+
+<style>
+    .products-page {
+        background-color: rgba(245, 245, 245, 1);
+        margin-top: 40px;
+        margin-left: 15px;
+        flex-direction: column;
+        overflow: hidden;
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+
+    .page-container {
+        display: flex;
+        max-width: 1440px;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-results-title {
+        color: rgba(0, 0, 0, 1);
+        font-size: 20px;
+        font-weight: 600;
+        align-self: start;
+        margin: 0 0 15px 0;
+    }
+
+    .content-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+    .products-grid {
+        width: 100%; /* Loại bỏ sidebar, vì trang khuyến mãi không cần filter */
+        margin-top: 20px;
+        margin-bottom: 50px;
+    }
+
+    .product-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* 4 cột mỗi dòng */
+        gap: 20px; /* Khoảng cách giữa các sản phẩm */
+        justify-content: center; /* Căn giữa các cột */
+        margin: 0 auto; /* Đảm bảo căn giữa */
+        width: 100%;
+    }
+
+    .product-card {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 450px; /* Đồng bộ với Cart */
+        padding: 15px 30px; /* Đồng bộ với Cart */
+        border-radius: 24px;
+        background-color: rgba(255, 255, 255, 1);
+        border: 2px solid rgba(65, 65, 65, 0.09);
+    }
+
+    .product-image-wrapper {
+        height: 200px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .product-image {
+        width: 200px;
+        height: 200px;
+        object-fit: contain;
+    }
+
+    .product-name {
+        height: 60px;
+        overflow: hidden;
+        text-align: center;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        word-break: break-word;
+    }
+</style>

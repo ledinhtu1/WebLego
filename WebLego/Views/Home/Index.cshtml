@@ -1,0 +1,496 @@
+﻿@model WebLego.Models.ViewModel.HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<link href="~/css/home.css" rel="stylesheet">
+<link href="~/css/product.css" rel="stylesheet" />
+
+<!-- Loại bỏ container bao quanh carousel -->
+<div class="container-fluid p-0">
+    <!-- Carousel -->
+    <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="~/images/banner_1.png" class="d-block w-100" alt="Transformers Bumblebee">
+            </div>
+            <div class="carousel-item">
+                <img src="~/images/banner_2.png" class="d-block w-100" alt="Khung Vườn Kỳ Diệu">
+            </div>
+            <div class="carousel-item">
+                <img src="~/images/banner_3.png" class="d-block w-100" alt="Phim Thuật Hogwarts">
+            </div>
+        </div>
+        <!-- Controls -->
+        <button class="carousel-control-prev custom-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next custom-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+        <!-- Indicators -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+    </div>
+</div>
+
+<!-- Đi tìm thế giới LEGO của riêng bạn -->
+<div class="category-container">
+    <div class="category-content">
+        <h3 class="category-title">ĐI TÌM THẾ GIỚI LEGO CỦA RIÊNG BẠN!</h3>
+        <div class="category-title-divider"></div>
+
+        <!-- Tất cả section chủ đề ở đây (copy đầy đủ giống file đầu của bạn) -->
+        <!-- ...các section theme không thay đổi... -->
+        <!-- Bạn có thể giữ nguyên các section này từ file gốc, vì không có code C# ở phần này -->
+        <section class="theme-section garden-section">
+            <div class="section-category-layout">
+                <div class="image-column garden-image-column">
+                    <img src="~/images/cate_khuvuonkidieu.png" class="section-image garden-image" alt="Khu Vườn Kỳ Diệu" onerror="this.onerror=null;this.src='/images/categories/default.png';" />
+                </div>
+                <div class="content-column garden-content-column">
+                    <div class="section-content garden-content">
+                        <h2 class="section-category-title">Khu Vườn Kỳ Diệu</h2>
+                        <p class="section-category-description">
+                            Ngắm nhìn sắc màu rực rỡ của những bông hoa đua nở và cây xanh<br />
+                            tươi tốt, nơi bạn có thể tận hưởng vẻ đẹp tự nhiên của các khu vườn<br />
+                            hoa kỳ diệu trên khắp thế giới.
+                        </p>
+                        <a asp-controller="Product" asp-action="Index" asp-route-id="1" class="view-more-button garden-button">
+                            <span>Xem thêm</span>
+                            <img src="~/images/icon_arrow.png" class="button-arrow" alt="Arrow" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ... các section khác bạn copy đầy đủ như file gốc ... -->
+        <section class="theme-section architecture-section">
+            <div class="section-category-layout">
+                <div class="content-column architecture-content-column">
+                    <div class="section-content architecture-content">
+                        <h2 class="section-category-title">Kỳ Quan Kiến Trúc</h2>
+                        <p class="section-category-description architecture-description">
+                            Khám phá vẻ đẹp vượt thời gian của những công trình kiến trúc vĩ đại, từ những <br />
+                            tháp cao chọc trời đến những di sản cổ kính, mang đến cảm giác như đang bước<br />
+                            vào lịch sử nhân loại.
+                        </p>
+                        <a asp-controller="Product" asp-action="Index" asp-route-id="2" class="view-more-button architecture-button">
+                            <span>Xem thêm</span>
+                            <img src="~/images/icon_arrow.png" class="button-arrow" alt="Arrow" />
+                        </a>
+                    </div>
+                </div>
+                <div class="image-column architecture-image-column">
+                    <img src="~/images/cate_kiquankientruc.png" class="section-image architecture-image" alt="Kỳ Quan Kiến Trúc" onerror="this.onerror=null;this.src='/images/categories/default.png';" />
+                </div>
+            </div>
+        </section>
+        <!-- ... (và các section hogwarts, racing, construction) ... -->
+        <section class="theme-section hogwarts-section">
+            <div class="section-category-layout">
+                <div class="image-column hogwarts-image-column">
+                    <img src="~/images/cate_phepthuathogwarts.png" class="section-image hogwarts-image" alt="Phép Thuật Hogwarts" onerror="this.onerror=null;this.src='/images/categories/default.png';" />
+                </div>
+                <div class="content-column hogwarts-content-column">
+                    <div class="section-content hogwarts-content">
+                        <h2 class="section-category-title">Phép Thuật Hogwarts</h2>
+                        <p class="section-category-description hogwarts-description">
+                            Đắm mình trong không gian bí ẩn của thế giới phù thủy, nơi mỗi<br />
+                            góc khuất ẩn chứa câu chuyện và những điều kỳ diệu chờ đợi<br />
+                            để được khám phá.
+                        </p>
+                        <a asp-controller="Product" asp-action="Index" asp-route-id="3" class="view-more-button hogwarts-button">
+                            <span>Xem thêm</span>
+                            <img src="~/images/icon_arrow.png" class="button-arrow" alt="Arrow" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="theme-section racing-section">
+            <div class="section-category-layout">
+                <div class="content-column racing-content-column">
+                    <div class="section-content">
+                        <br />
+                        <h2 class="section-category-title">Đường Đua Siêu Xe</h2>
+                        <p class="section-category-description">
+                            Cảm nhận sức mạnh của tốc độ và những siêu xe huyền thoại, sẵn sàng <br />
+                            lao vào mọi hành trình đậm chất phiêu lưu.<br />
+                        </p>
+                        <a asp-controller="Product" asp-action="Index" asp-route-id="4" class="view-more-button racing-button">
+                            <span>Xem thêm</span>
+                            <img src="~/images/icon_arrow.png" class="button-arrow" alt="Arrow" />
+                        </a>
+                    </div>
+                </div>
+                <div class="image-column racing-image-column">
+                    <img src="~/images/cate_duongduasieuxe.png" class="section-image racing-image" alt="Đường Đua Siêu Xe" onerror="this.onerror=null;this.src='/images/categories/default.png';" />
+                </div>
+            </div>
+        </section>
+        <section class="theme-section construction-section">
+            <div class="section-category-layout">
+                <div class="image-column construction-image-column">
+                    <img src="~/images/cate_nhipdapcongtruong.png" class="section-image construction-image" alt="Nhịp Đập Công Trường" onerror="this.onerror=null;this.src='/images/categories/default.png';" />
+                </div>
+                <div class="content-column construction-content-column">
+                    <div class="section-content construction-content">
+                        <h2 class="section-category-title">Nhịp Đập Công Trường</h2>
+                        <p class="section-category-description">
+                            Dấn thân vào nhịp sống đô thị nhộn nhịp, nơi chuyển động, xây dựng<br />
+                            và phiêu lưu luôn diễn ra không ngừng.<br />
+                        </p>
+                        <a asp-controller="Product" asp-action="Index" asp-route-id="5" class="view-more-button construction-button">
+                            <span>Xem thêm</span>
+                            <img src="~/images/icon_arrow.png" class="button-arrow" alt="Arrow" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- SẢN PHẨM NỔI BẬT -->
+<div class="container position-relative featured-section">
+    <div class="section-header">
+        <h2 class="section-title text-center mb-4">SẢN PHẨM NỔI BẬT</h2>
+        <div class="title-underline"></div>
+    </div>
+    <div id="featuredCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner" id="featured-carousel-inner">
+            <!-- Sản phẩm nổi bật sẽ được render bằng JS -->
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</div>
+
+<!-- SẢN PHẨM KHUYẾN MÃI -->
+<div class="promo-container">
+    <div id="promotionCarousel" class="carousel slide promotion-section" data-bs-interval="false">
+        <div class="section-header">
+            <h3 class="section-title text-center mb-4">SẢN PHẨM KHUYẾN MÃI</h3>
+            <div class="title-underline"></div>
+        </div>
+        <div class="text-center mb-3" id="promotion-countdown-container" style="display: none;">
+            <span class="countdown-label fw-bold">Khuyến mãi kết thúc sau:</span>
+            <span id="countdown" class="fw-bold text-danger fs-5 ms-2"></span>
+        </div>
+        <div class="carousel-inner" id="promotion-carousel-inner">
+            <!-- Sản phẩm khuyến mãi sẽ được render bằng JS -->
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#promotionCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#promotionCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+        <div class="text-end mt-3">
+            <a asp-controller="Product" asp-action="Index" asp-route-isPromotion="true" class="view-all-link">Xem tất cả khuyến mãi</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .promo-container {
+        width: 100%;
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 0 10px;
+        margin-bottom: 50px;
+    }
+
+    #promotionCarousel {
+        max-width: 1300px;
+        width: auto;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 40px;
+        height: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        opacity: 1;
+        z-index: 2;
+    }
+
+    .carousel-control-prev {
+        left: 10px;
+    }
+
+    .carousel-control-next {
+        right: 10px;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-image: none;
+        font-size: 1.8rem;
+        color: black;
+    }
+
+        .carousel-control-prev-icon::before {
+            content: '‹';
+        }
+
+        .carousel-control-next-icon::before {
+            content: '›';
+        }
+
+    .promotion-section .product-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .promotion-section .product-card {
+        margin: 0;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 450px;
+        padding: 15px 30px;
+        border-radius: 24px;
+        background-color: rgba(255, 255, 255, 1);
+        border: 2px solid rgba(65, 65, 65, 0.09);
+    }
+
+    .promotion-section .product-image-wrapper {
+        height: 200px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .promotion-section .product-image {
+        width: 200px;
+        height: 200px;
+        object-fit: contain;
+    }
+
+    .promotion-section .product-name {
+        height: 60px;
+        overflow: hidden;
+        text-align: center;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        word-break: break-word;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function toggleFavorite(productId) {
+            $.post("/User/ToggleFavorite", { productId: productId }, function (response) {
+                if (response.success) {
+                    var icon = $("#icon-" + productId);
+                    var btn = $("#favorite-" + productId);
+                    if (response.isFavorite) {
+                        icon.attr("src", "/images/icon_loved.png");
+                        btn.addClass("active");
+                    } else {
+                        icon.attr("src", "/images/icon_heart.png");
+                        btn.removeClass("active");
+                    }
+                } else {
+                    alert(response.message);
+                    window.location.href = "/Auth/Login";
+                }
+            }).fail(function (xhr, status, error) {
+                console.log("Lỗi: " + error);
+            });
+        }
+
+        function addToCart(productId) {
+            $.ajax({
+                url: "/Cart/api/add",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(productId),
+                success: function (res) {
+                    if (res.success) {
+                        alert("Đã thêm vào giỏ hàng!");
+                    } else if (res.message) {
+                        alert(res.message);
+                        if (res.message.toLowerCase().includes("đăng nhập"))
+                            window.location.href = "/Auth/Login";
+                    }
+                },
+                error: function (xhr) {
+                    alert("Có lỗi xảy ra!");
+                }
+            });
+        }
+
+        function renderFeaturedProducts(products, favoriteIds) {
+            let html = '';
+            for (let i = 0; i < products.length; i += 2) {
+                html += `<div class="carousel-item ${i === 0 ? 'active' : ''}">
+                            <div class="row justify-content-center">`;
+                for (let j = i; j < i + 2 && j < products.length; j++) {
+                    let p = products[j];
+                    let img = p.imageUrl || '/images/products/default.png';
+                    let isFavorite = favoriteIds.includes(p.productId);
+                    html += `
+                        <div class="col-md-6">
+                            <article class="featured-product-card">
+                                <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${p.productId})" id="favorite-${p.productId}">
+                                    <img src="${isFavorite ? '/images/icon_loved.png' : '/images/icon_heart.png'}" class="favorite-icon" id="icon-${p.productId}" />
+                                </button>
+                                <img src="${img}" class="featured-product-image" alt="${p.productName}" onerror="this.onerror=null;this.src='/images/products/default.png';" />
+                                <div class="featured-product-info">
+                                    <div class="featured-product-detail">
+                                        <span><img src="/images/icon_agerange.png" /> ${p.ageRange || ''}</span>
+                                        <span><img src="/images/icon_pieces.png" /> ${p.pieceCount || ''} pcs</span>
+                                        <span><img src="/images/icon_rating.png" /> ${p.rating || '0'}</span>
+                                    </div>
+                                    <h2 class="featured-product-title">${p.productName}</h2>
+                                    <div class="featured-product-price">`;
+                    let now = new Date();
+                    let promoStart = p.promotionStart ? new Date(p.promotionStart) : null;
+                    let promoEnd = p.promotionEnd ? new Date(p.promotionEnd) : null;
+                    if (p.discountPrice && promoStart && promoEnd && promoStart <= now && promoEnd >= now) {
+                        html += `<span class="text-decoration-line-through text-muted me-2">${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>
+                                <span class="text-danger fw-bold">${Number(p.discountPrice).toLocaleString()}<span class="currency">₫</span></span>`;
+                    } else {
+                        html += `<span class="featured-price-amount">${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>`;
+                    }
+                    html += `</div>
+                                    <button type="button" class="featured-add-to-cart-btn" title="Thêm vào giỏ hàng" onclick="addToCart(${p.productId})">
+                                        <img src="/images/icon_cart.png" class="featured-cart-icon" alt="Add to cart">
+                                        <span class="featured-btn-text">Thêm vào giỏ hàng</span>
+                                    </button>
+                                </div>
+                            </article>
+                        </div>
+                    `;
+                }
+                html += `</div></div>`;
+            }
+            $("#featured-carousel-inner").html(html);
+        }
+
+        function renderPromotionProducts(products, favoriteIds) {
+            let html = '';
+            let chunkSize = 3;
+            for (let i = 0; i < products.length; i += chunkSize) {
+                html += `<div class="carousel-item ${i === 0 ? 'active' : ''}">
+                            <div class="d-flex justify-content-center">
+                                <div class="products-grid">
+                                    <div class="product-row d-flex justify-content-center gap-4">`;
+                let group = products.slice(i, i + chunkSize);
+                group.forEach(p => {
+                    let img = p.imageUrl || '/images/placeholder.png';
+                    let isFavorite = favoriteIds.includes(p.productId);
+                    html += `
+                        <article class="product-card">
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${p.productId})" id="favorite-${p.productId}">
+                                <img src="${isFavorite ? '/images/icon_loved.png' : '/images/icon_heart.png'}" class="favorite-icon" id="icon-${p.productId}" />
+                            </button>
+                            <a href="/Product/Detail/${p.productId}" class="product-link">
+                                <div class="product-image-wrapper">
+                                    <img src="${img}" class="product-image" alt="${p.productName}" onerror="this.onerror=null;this.src='/images/placeholder.png';" />
+                                </div>
+                                <h2 class="product-name">${p.productName}</h2>
+                            </a>
+                            <p class="card-text">
+                                <span class="text-warning">` +
+                                    (() => {
+                                        let stars = '';
+                                        let rating = p.rating || 0;
+                                        for (let j = 1; j <= 5; j++) {
+                                            if (j <= Math.floor(rating))
+                                                stars += `<i class="bi bi-star-fill"></i>`;
+                                            else if (j - rating < 1)
+                                                stars += `<i class="bi bi-star-half"></i>`;
+                                            else
+                                                stars += `<i class="bi bi-star"></i>`;
+                                        }
+                                        return stars;
+                                    })()
+                                + `</span>
+                                <span class="text-muted">(${Number(p.rating || 0).toFixed(1)})</span>
+                            </p>
+                            <p class="product-price">`;
+                    if (p.discountPrice) {
+                        html += `<span class="text-decoration-line-through text-muted me-2">${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>
+                                <span class="text-danger fw-bold">${Number(p.discountPrice).toLocaleString()}<span class="currency">₫</span></span>`;
+                    } else {
+                        html += `${Number(p.price).toLocaleString()}<span class="currency">₫</span>`;
+                    }
+                    html += `</p>
+                            <button type="button" class="add-to-cart-btn" title="Thêm vào giỏ hàng" onclick="addToCart(${p.productId})">
+                                <img src="/images/icon_addtocart.png" class="cart-icon default-icon" />
+                                <img src="/images/icon_addtocart_hover.png" class="cart-icon hover-icon" />
+                            </button>
+                        </article>
+                    `;
+                });
+                html += `</div></div></div></div>`;
+            }
+            $("#promotion-carousel-inner").html(html);
+        }
+
+        function startPromotionCountdown(promotionProducts) {
+            let promoEnd = null;
+            if (promotionProducts.length > 0) {
+                promoEnd = promotionProducts[0].promotionEnd ? new Date(promotionProducts[0].promotionEnd) : null;
+            }
+            if (promoEnd) {
+                $("#promotion-countdown-container").show();
+                const countdownEl = document.getElementById("countdown");
+                function updateCountdown() {
+                    const now = new Date();
+                    const distance = promoEnd - now;
+                    if (distance <= 0) {
+                        countdownEl.innerText = "Đã kết thúc";
+                        return;
+                    }
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    countdownEl.innerText = `${days} ngày ${hours} giờ ${minutes} phút ${seconds} giây`;
+                }
+                updateCountdown();
+                setInterval(updateCountdown, 1000);
+            } else {
+                $("#promotion-countdown-container").hide();
+            }
+        }
+
+        $(document).ready(function () {
+            var favoriteProductIds = @Html.Raw(Json.Serialize(ViewBag.FavoriteProductIds ?? new List<int>()));
+            $.get("/Home/api/featured", function (res) {
+                if (res.success)
+                    renderFeaturedProducts(res.products, favoriteProductIds);
+            });
+            $.get("/Home/api/promotion", function (res) {
+                if (res.success) {
+                    renderPromotionProducts(res.products, favoriteProductIds);
+                    startPromotionCountdown(res.products);
+                }
+            });
+        });
+    </script>
+}

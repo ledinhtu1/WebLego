@@ -1,0 +1,201 @@
+﻿@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+}
+
+<link href="~/css/product.css" rel="stylesheet" />
+
+<div class="products-page">
+    <div class="page-container">
+        <div class="header-row">
+            <h1 id="searchTitle" class="search-results-title"></h1>
+            <div class="countdown-container" style="display:none;">
+                <span class="countdown-label fw-bold">Khuyến mãi kết thúc sau:</span>
+                <span id="countdown" class="fw-bold text-danger fs-5 ms-2"></span>
+            </div>
+        </div>
+        <div class="content-wrapper">
+            @Html.Partial("_ProductFilterSidebar")
+            <section class="products-grid">
+                <div id="productsList"><div>Đang tải...</div></div>
+            </section>
+        </div>
+        <div class="text-center" id="pagination"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+
+        function addToCart(productId) {
+            fetch('/Cart/api/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(productId)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert("Đã thêm vào giỏ hàng!");
+                        // Nếu muốn cập nhật icon giỏ hàng thì gọi thêm hàm ở đây
+                    } else {
+                        alert(data.message || "Vui lòng đăng nhập!");
+                        window.location.href = "/Auth/Login";
+                    }
+                })
+                .catch(error => {
+                    alert("Có lỗi xảy ra khi thêm vào giỏ hàng!");
+                    console.error(error);
+                });
+        }
+
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            let id = params.get("id");
+            if (!id) {
+                // Nếu không có id trên URL, thì lấy từ đường dẫn /Product/Index/1
+                const matches = window.location.pathname.match(/\/Product\/Index\/(\d+)/);
+                if (matches) id = matches[1];
+            }
+            return {
+                id: id,
+                page: params.get("page") || 1,
+                minPrice: params.get("minPrice"),
+                maxPrice: params.get("maxPrice"),
+                isPromotion: params.get("isPromotion"),
+                search: params.get("search")
+            }
+        }
+
+function buildProductRow(rowProducts, favoriteProductIds) {
+    let rowHtml = `<div class="product-row">`;
+    rowProducts.forEach(function(p) {
+        let img = p.images.find(i => i.isMain)?.imageUrl || "/images/placeholder.png";
+        let isFavorite = favoriteProductIds && favoriteProductIds.includes(p.productId);
+        // Đánh giá
+        let ratingHtml = '';
+        let rating = p.rating ?? 0;
+        for (let j = 1; j <= 5; j++) {
+            if (j <= Math.floor(rating)) ratingHtml += `<i class="bi bi-star-fill"></i>`;
+            else if (j - rating < 1) ratingHtml += `<i class="bi bi-star-half"></i>`;
+            else ratingHtml += `<i class="bi bi-star"></i>`;
+        }
+        rowHtml += `
+        <article class="product-card">
+            <button class="favorite-btn ${isFavorite ? "active" : ""}" onclick="toggleFavorite(${p.productId})" id="favorite-${p.productId}">
+                <img src="${isFavorite ? "/images/icon_loved.png" : "/images/icon_heart.png"}" class="favorite-icon" id="icon-${p.productId}" />
+            </button>
+            <a href="/Product/Detail/${p.productId}" class="product-link">
+                <div class="product-image-wrapper">
+                    <img src="${img}" class="product-image" alt="${p.productName}" />
+                </div>
+                <h2 class="product-name">${p.productName}</h2>
+            </a>
+            <p class="card-text">
+                <span class="text-warning">${ratingHtml}</span>
+                <span class="text-muted">(${(p.rating ?? 0).toFixed(1)})</span>
+            </p>
+            <p class="product-price">` +
+            (p.discountPrice && p.promotionStartDate && p.promotionEndDate && new Date(p.promotionStartDate) <= new Date() && new Date(p.promotionEndDate) >= new Date()
+                ? `<span class="text-decoration-line-through text-muted me-2">${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>
+                   <span class="text-danger fw-bold">${Number(p.discountPrice).toLocaleString()}<span class="currency">₫</span></span>`
+                : `<span>${Number(p.price).toLocaleString()}<span class="currency">₫</span></span>`) +
+            `</p>
+                    <button type="button" class="add-to-cart-btn" title="Thêm vào giỏ hàng" onclick="addToCart(${p.productId})">
+            <img src="/images/icon_addtocart.png" class="cart-icon default-icon" alt="Thêm vào giỏ" />
+            <img src="/images/icon_addtocart_hover.png" class="cart-icon hover-icon" alt="Thêm vào giỏ khi hover" />
+        </button>
+
+        </article>
+        `;
+    });
+    rowHtml += `</div>`;
+    return rowHtml;
+}
+async function loadProducts() {
+    const params = getQueryParams();
+    let apiUrl = `/Product/api/list?page=${params.page || 1}`;
+    if (params.id) apiUrl += `&id=${params.id}`;
+    if (params.minPrice) apiUrl += `&minPrice=${params.minPrice}`;
+    if (params.maxPrice) apiUrl += `&maxPrice=${params.maxPrice}`;
+    if (params.isPromotion) apiUrl += `&isPromotion=${params.isPromotion}`;
+    if (params.search) apiUrl += `&search=${encodeURIComponent(params.search)}`;
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+    // Tiêu đề
+    document.getElementById("searchTitle").textContent = params.search ? `Kết quả tìm kiếm: ${params.search}` : (data.currentCategory || "Tất cả sản phẩm");
+    // Countdown
+    if (data.isPromotion && data.promoEndDate) {
+        document.querySelector(".countdown-container").style.display = "";
+        let promoEndDate = new Date(data.promoEndDate);
+        function updateCountdown() {
+            let now = new Date();
+            let distance = promoEndDate - now;
+            if (distance <= 0) {
+                document.getElementById("countdown").innerText = "Đã kết thúc";
+                return;
+            }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            document.getElementById("countdown").innerText = `${days} ngày ${hours} giờ ${minutes} phút ${seconds} giây`;
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    } else {
+        document.querySelector(".countdown-container").style.display = "none";
+    }
+    // Sản phẩm
+    if (!data.products.length) {
+        document.getElementById("productsList").innerHTML = `<p class="text-center">Không có sản phẩm nào phù hợp.</p>`;
+    } else {
+        let html = '';
+        let products = data.products;
+        let favoriteProductIds = data.favoriteProductIds || [];
+        for (let i = 0; i < products.length; i += 3) {
+            html += buildProductRow(products.slice(i, i + 3), favoriteProductIds);
+        }
+        document.getElementById("productsList").innerHTML = html;
+    }
+    // Phân trang
+    let pagHtml = '';
+    for (let i = 1; i <= data.totalPages; i++) {
+        let active = i == data.currentPage ? "btn-primary" : "btn-outline-secondary";
+        let url = window.location.pathname + '?';
+        if (params.id) url += `id=${params.id}&`;
+        if (params.minPrice) url += `minPrice=${params.minPrice}&`;
+        if (params.maxPrice) url += `maxPrice=${params.maxPrice}&`;
+        if (params.isPromotion) url += `isPromotion=${params.isPromotion}&`;
+        if (params.search) url += `search=${encodeURIComponent(params.search)}&`;
+        url += `page=${i}`;
+        pagHtml += `<a href="${url}" class="btn ${active} m-1">${i}</a>`;
+    }
+    document.getElementById("pagination").innerHTML = pagHtml;
+}
+// Xử lý Favorite (nếu có API)
+window.toggleFavorite = function(productId) {
+    fetch("/User/ToggleFavorite", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ productId: productId })
+    }).then(res => res.json()).then(response => {
+        let icon = document.getElementById("icon-" + productId);
+        let btn = document.getElementById("favorite-" + productId);
+        if (response.success) {
+            if (response.isFavorite) {
+                icon.src = "/images/icon_loved.png";
+                btn.classList.add("active");
+            } else {
+                icon.src = "/images/icon_heart.png";
+                btn.classList.remove("active");
+            }
+        } else {
+            alert(response.message || "Vui lòng đăng nhập!");
+            window.location.href = "/Auth/Login";
+        }
+    });
+};
+loadProducts();
+</script>
+}
+

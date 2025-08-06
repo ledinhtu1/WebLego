@@ -1,0 +1,231 @@
+﻿@model IEnumerable<WebLego.Models.ViewModel.CartItemViewModel>
+@{
+    var productList = Model.ToList();
+    var suggestions = ViewBag.Recommended as List<WebLego.DataSet.GdrService.Product>;
+    var now = DateTime.Now;
+    var favoriteProductIds = ViewBag.FavoriteProductIds as List<int> ?? new List<int>();
+}
+
+<link href="~/css/product.css" rel="stylesheet" />
+<link href="~/css/cart.css" rel="stylesheet" />
+
+<h2>@(ViewData["CartTitle"] ?? "Giỏ hàng của bạn")</h2>
+
+@if (!productList.Any())
+{
+    <div class="text-center">
+        <p>Giỏ hàng của bạn đang trống!</p>
+        <a asp-action="Index" asp-controller="Product" class="btn btn-primary">Tiếp tục mua sắm</a>
+    </div>
+}
+else
+{
+    <table class="table cart-table">
+        <thead>
+            <tr class="cart-header">
+                <th class="checkbox-col"><input type="checkbox" id="selectAll" /></th>
+                <th class="image-col">Hình ảnh</th>
+                <th class="name-col">Tên sản phẩm</th>
+                <th class="price-col">Giá</th>
+                <th class="quantity-col">Số lượng</th>
+                <th class="total-col">Tổng</th>
+                <th class="action-col">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in productList)
+            {
+                <tr class="cart-item" data-id="@item.ProductId" data-price="@item.Total" data-quantity="@item.Quantity" data-savings="@item.Savings">
+                    <td class="checkbox-col">
+                        <input type="checkbox" class="item-checkbox" />
+                    </td>
+                    <td class="image-col"><img src="@item.ImageUrl" class="cart-image" /></td>
+                    <td class="name-col">@item.ProductName</td>
+                    <td class="price-col">
+                        @if (item.IsDiscounted)
+                        {
+                            <span class="text-decoration-line-through text-muted me-2">@item.OriginalPrice.ToString("N0")₫</span>
+                            <span class="text-danger fw-bold">@item.Price.ToString("N0")₫</span>
+                        }
+                        else
+                        {
+                            <span>@item.Price.ToString("N0")₫</span>
+                        }
+                    </td>
+                    <td class="quantity-col">
+                        <div class="quantity-control">
+                            <button class="btn btn-sm btn-outline-secondary decrease-btn">-</button>
+                            <span class="quantity-display">@item.Quantity</span>
+                            <button class="btn btn-sm btn-outline-secondary increase-btn">+</button>
+                        </div>
+                    </td>
+                    <td class="total-col">@item.Total.ToString("N0")₫</td>
+                    <td class="action-col">
+                        <button class="btn btn-icon-delete remove-btn" title="Xóa">
+                            <img src="~/images/icon_delete.png" class="delete-icon" />
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="cart-footer">
+        <button id="removeSelectedBtn" class="btn btn-danger" style="display: none;">Xóa các sản phẩm đã chọn</button>
+        <div class="cart-footer-right">
+            <p id="totalAmount">Tổng cộng (0 sản phẩm): 0₫</p>
+            <p id="savingsAmount" style="display: none; color: green;">Tiết kiệm: 0₫</p>
+            <form id="checkoutForm" asp-controller="Order" asp-action="Checkout" method="post" class="d-inline">
+                <button type="submit" class="btn-order" disabled id="btnCheckout">Đặt hàng</button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (suggestions != null && suggestions.Any())
+{
+    <h2>Có thể bạn cũng thích</h2>
+    <div class="cart-container">
+        <section class="products-grid">
+            <div class="product-row">
+                @foreach (var p in suggestions)
+                {
+                    var img = p.ProductImages.FirstOrDefault(i => i.IsMain == true)?.ImageUrl ?? "~/images/placeholder.png";
+                    var isFavorite = favoriteProductIds.Contains(p.ProductId);
+                    <article class="product-card">
+                        <button class="favorite-btn @(isFavorite ? "active" : "")" data-fav="@p.ProductId">
+                            <img src="@(isFavorite ? Url.Content("~/images/icon_loved.png") : Url.Content("~/images/icon_heart.png"))" class="favorite-icon" />
+                        </button>
+                        <a asp-controller="Product" asp-action="Detail" asp-route-id="@p.ProductId" class="product-link">
+                            <div class="product-image-wrapper">
+                                <img src="@Url.Content(img)" class="product-image" />
+                            </div>
+                            <h2 class="product-name">@p.ProductName</h2>
+                        </a>
+                        <p class="card-text">
+                            <span class="text-warning">
+                                @for (int j = 1; j <= 5; j++)
+                                {
+                                    if (j <= Math.Floor(p.Rating ?? 0))
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    else if (j - (p.Rating ?? 0) < 1)
+                                    {
+                                        <i class="bi bi-star-half"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                }
+                            </span>
+                            <span class="text-muted">(@(p.Rating?.ToString("0.0") ?? "0.0"))</span>
+                        </p>
+                        <p class="product-price">
+                            @if (p.DiscountPrice.HasValue && p.PromotionStartDate <= now && p.PromotionEndDate >= now)
+                            {
+                                <span class="text-decoration-line-through text-muted me-2">@p.Price.ToString("N0")₫</span>
+                                <span class="text-danger fw-bold">@p.DiscountPrice?.ToString("N0")₫</span>
+                            }
+                            else
+                            {
+                                <span>@p.Price.ToString("N0")₫</span>
+                            }
+                        </p>
+                        <button class="btn add-btn" data-add="@p.ProductId">
+                            <img src="~/images/icon_addtocart.png" class="cart-icon default-icon" />
+                            <img src="~/images/icon_addtocart_hover.png" class="cart-icon hover-icon" />
+                        </button>
+                    </article>
+                }
+            </div>
+        </section>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        const selectAll = $('#selectAll'),
+            items = $('.item-checkbox'),
+            removeSel = $('#removeSelectedBtn'),
+            totalAmt = $('#totalAmount'),
+            saveAmt = $('#savingsAmount'),
+            btnCheckout = $('#btnCheckout');
+
+        function updateSummary() {
+            let total = 0, cnt = 0, savings = 0;
+            $('.cart-item').each(function () {
+                const row = $(this),
+                    checked = row.find('.item-checkbox').is(':checked'),
+                    price = parseFloat(row.data('price')),
+                    qty = parseInt(row.data('quantity')),
+                    save = parseFloat(row.data('savings'));
+                if (checked) {
+                    total += price;
+                    cnt += qty;
+                    savings += save * qty;
+                }
+            });
+            totalAmt.text(`Tổng cộng (${cnt} sản phẩm): ${total.toLocaleString('vi-VN')}₫`);
+            if (savings > 0) {
+                saveAmt.text(`Tiết kiệm: ${savings.toLocaleString('vi-VN')}₫`).show();
+            } else saveAmt.hide();
+            removeSel.toggle(cnt > 0);
+            btnCheckout.prop('disabled', cnt === 0);
+        }
+
+        // checkbox
+        selectAll.on('change', () => {
+            items.prop('checked', selectAll.is(':checked'));
+            updateSummary();
+        });
+        items.on('change', updateSummary);
+
+        // remove selected
+        removeSel.on('click', async () => {
+            const ids = $('.item-checkbox:checked').closest('.cart-item').map((_, r) => $(r).data('id')).get();
+            if (!ids.length || !confirm('Bạn có chắc muốn xóa?')) return;
+            await fetch('/Cart/api/remove-selected', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+            });
+            location.reload();
+        });
+
+        // increase / decrease / remove single
+        $('.increase-btn').click(async function () {
+            const pid = $(this).closest('.cart-item').data('id');
+            await fetch('/Cart/api/increase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: pid });
+            location.reload();
+        });
+        $('.decrease-btn').click(async function () {
+            const pid = $(this).closest('.cart-item').data('id');
+            await fetch('/Cart/api/decrease', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: pid });
+            location.reload();
+        });
+        $('.remove-btn').click(async function () {
+            const pid = $(this).closest('.cart-item').data('id');
+            await fetch('/Cart/api/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: pid });
+            location.reload();
+        });
+
+        // add from suggestions
+        $('.add-btn').click(async function () {
+            const pid = $(this).data('add');
+            await fetch('/Cart/api/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: pid });
+            // cập nhật icon hoặc reload
+            location.reload();
+        });
+
+        // favorite toggle (giữ nguyên)
+        $('[data-fav]').click(function () {
+            const pid = $(this).data('fav');
+            toggleFavorite(pid);
+        });
+
+        // init
+        updateSummary();
+    </script>
+}

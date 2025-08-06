@@ -1,0 +1,158 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model WebLego.Areas.Admin.Models.ProductIndexViewModel
+
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+}
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="card mb-4">
+    <div class="card-header">Tìm kiếm thông tin sản phẩm</div>
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="Product" asp-action="Index" method="get" class="form-inline">
+            <div class="form-group mr-3">
+                <input asp-for="SearchName" class="form-control" placeholder="Tên sản phẩm" />
+            </div>
+            <div class="form-group mr-3">
+                <select asp-for="SelectedCategoryId"
+                        class="form-control"
+                        asp-items="Model.Categories">
+                    <option value="">Chọn danh mục</option>
+                </select>
+            </div>
+            <div class="form-group mr-3">
+                <select asp-for="SelectedStatus"
+                        class="form-control"
+                        asp-items="Model.Statuses">
+                    <option value="">-- Trạng thái --</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-warning mr-2">Tìm kiếm</button>
+            <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </form>
+    </div>
+</div>
+
+<div class="mb-3">
+    <a asp-area="Admin" asp-controller="Product" asp-action="Create" class="btn btn-success">
+        <i class="bi bi-plus-lg"></i> Tạo mới
+    </a>
+    <button form="bulkDeleteForm" type="submit" class="btn btn-danger">
+        <i class="bi bi-trash"></i> Xóa đã chọn
+    </button>
+</div>
+
+<form id="bulkDeleteForm" asp-area="Admin" asp-controller="Product" asp-action="DeleteSelected" method="post">
+    @Html.AntiForgeryToken()
+    <table class="table table-hover">
+        <thead class="thead-light">
+            <tr>
+                <th><input type="checkbox" id="selectAll" /></th>
+                <th>STT</th>
+                <th>Mã Sản Phẩm</th>
+                <th>Tên Sản Phẩm </th>
+                <th>Danh Mục</th>
+                <th>Giá</th>
+                <th>Đã bán</th>
+                <th>Tồn kho</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Products.Count(); i++)
+            {
+                var item = Model.Products.ElementAt(i);
+                <tr class="@(i % 2 == 1 ? "table-active" : "")">
+                    <td>
+                        <input type="checkbox"
+                               name="selectedIds"
+                               value="@item.ProductId" />
+                    </td>
+                    <td>@((Model.Page - 1) * Model.PageSize + i + 1)</td>
+                    <td>@item.ProductId</td>
+                    <td>@item.ProductName</td>
+                    <td>@item.Category?.CategoryName</td>
+                    <td>@item.Price.ToString("N0")</td>
+                    <td>@item.Sold</td>
+                    <td>@item.StockQuantity</td>
+                    <td>
+                        <a asp-area="Admin" asp-controller="Product" asp-action="Edit"
+                           asp-route-id="@item.ProductId"
+                           class="btn btn-sm btn-outline-primary"
+                           title="Sửa">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a asp-area="Admin" asp-controller="Product" asp-action="Delete"
+                           asp-route-id="@item.ProductId"
+                           class="btn btn-sm btn-outline-danger ml-1"
+                           title="Xóa"
+                           onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?');">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</form>
+
+<nav>
+    <ul class="pagination">
+        @{
+            var totalPages = (int)Math.Ceiling((double)Model.TotalItems / Model.PageSize);
+        }
+        <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+            <a class="page-link"
+               asp-area="Admin"
+               asp-controller="Product"
+               asp-action="Index"
+               asp-route-page="@(Model.Page - 1)"
+               asp-route-SearchName="@Model.SearchName"
+               asp-route-SelectedCategoryId="@Model.SelectedCategoryId"
+               asp-route-SelectedStatus="@Model.SelectedStatus">
+                &laquo;
+            </a>
+        </li>
+
+        @for (int p = 1; p <= totalPages; p++)
+        {
+            <li class="page-item @(p == Model.Page ? "active" : "")">
+                <a class="page-link"
+                   asp-area="Admin"
+                   asp-controller="Product"
+                   asp-action="Index"
+                   asp-route-page="@p"
+                   asp-route-SearchName="@Model.SearchName"
+                   asp-route-SelectedCategoryId="@Model.SelectedCategoryId"
+                   asp-route-SelectedStatus="@Model.SelectedStatus">
+                    @p
+                </a>
+            </li>
+        }
+
+        <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")">
+            <a class="page-link"
+               asp-area="Admin"
+               asp-controller="Product"
+               asp-action="Index"
+               asp-route-page="@(Model.Page + 1)"
+               asp-route-SearchName="@Model.SearchName"
+               asp-route-SelectedCategoryId="@Model.SelectedCategoryId"
+               asp-route-SelectedStatus="@Model.SelectedStatus">
+                &raquo;
+            </a>
+        </li>
+    </ul>
+</nav>
+
+@section Scripts {
+    <script>
+        document.getElementById("selectAll")
+            .addEventListener("change", function (e) {
+                var checked = e.target.checked;
+                document.querySelectorAll("input[name='selectedIds']")
+                    .forEach(cb => cb.checked = checked);
+            });
+    </script>
+}

@@ -1,0 +1,68 @@
+﻿@model WebLego.DataSet.GdrService.Order
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Xác nhận xóa đơn hàng";
+}
+
+<style>
+    .card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        padding: 40px 32px 32px 32px;
+        max-width: 550px;
+        margin: 48px auto;
+    }
+
+    .alert-warning {
+        border-radius: 12px;
+        background: #fff8e1;
+        border: 1.5px solid #FFD600;
+        color: #a47f00;
+        font-size: 17px;
+    }
+
+    .btn-yellow {
+        background: #FFD600;
+        color: #222;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+    }
+
+        .btn-yellow:hover {
+            background: #ffc800;
+        }
+
+    .btn-outline {
+        border: 1.5px solid #ffd600;
+        border-radius: 8px;
+        background: #fff;
+        color: #222;
+    }
+
+        .btn-outline:hover {
+            background: #ffef99;
+        }
+</style>
+
+<div class="card">
+    <h3 class="mb-4">Xác nhận xóa đơn hàng</h3>
+    <div class="alert alert-warning">
+        <p>Bạn có chắc chắn muốn <b>xóa đơn hàng</b> <span style="color: #FF3A3A"><strong>@("SP" + Model.OrderId.ToString("D3"))</strong></span> này không?</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Khách hàng:</dt>
+            <dd class="col-sm-8">@Model.User?.FullName</dd>
+            <dt class="col-sm-4">Ngày đặt:</dt>
+            <dd class="col-sm-8">@Model.OrderDate?.ToString("dd/MM/yyyy")</dd>
+            <dt class="col-sm-4">Tổng tiền:</dt>
+            <dd class="col-sm-8">@Model.TotalAmount?.ToString("N0")</dd>
+        </dl>
+        <form asp-action="Delete" method="post" class="mt-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="OrderId" />
+            <button type="submit" class="btn btn-yellow me-2">Xóa</button>
+            <a asp-action="Index" class="btn btn-outline">Hủy</a>
+        </form>
+    </div>
+</div>

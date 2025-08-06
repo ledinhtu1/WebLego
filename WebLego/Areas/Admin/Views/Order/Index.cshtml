@@ -1,0 +1,179 @@
+﻿@model WebLego.Areas.Admin.Models.OrderIndexViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Quản lý Đơn hàng";
+}
+
+<style>
+    .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 24px; margin-bottom: 24px; }
+    .form-control, .form-select { border-radius: 8px; }
+    .btn-yellow { background: #FFD600; color: #222; border-radius: 8px; border: none; font-weight: 600; }
+    .btn-yellow:hover { background: #ffc800; }
+    .btn-outline { border: 1px solid #ffd600; border-radius: 8px; background: #fff; color: #222;}
+    .btn-outline:hover { background: #ffef99; }
+    .table-wrap { background: #fff; border-radius: 14px; overflow: hidden; }
+    table th, table td { vertical-align: middle; }
+    table thead th { background: #f5f5f5; color: #444; border: none; }
+    table { border-radius: 14px; overflow: hidden;}
+    .icon-edit { color: #34b937; font-size: 18px; }
+    .icon-delete { color: #ff3a3a; font-size: 18px; }
+    .pagination .page-item .page-link { border-radius: 50%; width: 36px; height: 36px; line-height: 34px; text-align: center; color: #222; border: none; background: #fff; margin: 0 2px; }
+    .pagination .page-item.active .page-link, .pagination .page-item .page-link.active { background: #FFD600; color: #222; }
+    .pagination .page-link:focus { box-shadow: none; }
+    .btn-create { background: #FFD600; color: #222; border-radius: 8px; font-weight: 600; }
+    .btn-create:hover { background: #ffc800;}
+    .form-label { font-weight: 600; }
+    .filter-form .form-control, .filter-form .form-select { background: #f5f5f5; border: none; }
+    .table td, .table th { border: none !important; }
+    .checkbox-style { width: 18px; height: 18px; }
+</style>
+
+<div class="card filter-form">
+    <form method="get" asp-action="Index">
+        <div class="row g-2">
+            <div class="col-md-2">
+                <label class="form-label">Mã đơn hàng</label>
+                <input name="filterOrderCode" class="form-control" value="@Model.FilterOrderCode" placeholder="Nhập mã" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tên sản phẩm</label>
+                <input name="filterProductName" class="form-control" value="@Model.FilterProductName" placeholder="Nhập tên" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Ngày đặt</label>
+                <input name="filterOrderDate" type="date" class="form-control" value="@(Model.FilterOrderDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tên khách hàng</label>
+                <input name="filterCustomer" class="form-control" value="@Model.FilterCustomer" placeholder="Nhập tên" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Phương thức thanh toán</label>
+                <select name="filterPaymentMethod" class="form-select">
+                    <option value="">Chọn phương thức</option>
+                    <option value="COD" selected="@(Model.FilterPaymentMethod == "COD" ? "selected" : null)">COD</option>
+                    <option value="Online" selected="@(Model.FilterPaymentMethod == "Online" ? "selected" : null)">Online</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Trạng thái</label>
+                <select name="filterStatus" class="form-select">
+                    <option value="">Chọn trạng thái</option>
+                    <option value="Chờ xác nhận" selected="@(Model.FilterStatus == "Chờ xác nhận" ? "selected" : null)">Chờ xác nhận</option>
+                    <option value="Đã xác nhận" selected="@(Model.FilterStatus == "Đã xác nhận" ? "selected" : null)">Đã xác nhận</option>
+                    <option value="Đang giao" selected="@(Model.FilterStatus == "Đang giao" ? "selected" : null)">Đang giao</option>
+                    <option value="Hoàn thành" selected="@(Model.FilterStatus == "Hoàn thành" ? "selected" : null)">Hoàn thành</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end">
+            <button type="button" class="btn btn-outline me-2" onclick="window.location.href='@Url.Action("Index", "Order", new { area = "Admin" })'">Reset</button>
+            <button type="submit" class="btn btn-yellow">Tìm kiếm</button>
+        </div>
+    </form>
+</div>
+
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-create">
+        <i class="fa fa-plus"></i> Tạo mới
+    </a>
+</div>
+
+<div class="table-wrap">
+    <div class="p-3">
+        <strong>@Model.TotalItems</strong> dòng được tìm thấy
+    </div>
+    <form method="post" asp-action="DeleteSelected">
+        @Html.AntiForgeryToken()
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="checkAll" class="checkbox-style" /></th>
+                    <th>STT</th>
+                    <th>Mã đơn hàng</th>
+                    <th>Tên KH</th>
+                    <th>Ngày đặt</th>
+                    <th>Trạng thái</th>
+                    <th>Tổng tiền</th>
+                    <th>PTTT</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Orders.Any())
+            {
+                int stt = 1 + (Model.Page - 1) * Model.PageSize;
+                foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="selectedIds" value="@o.OrderId" class="checkbox-style" />
+                        </td>
+                        <td>@stt</td>
+                        <td>@("SP" + o.OrderId.ToString("D3"))</td>
+                        <td>@o.User?.FullName</td>
+                        <td>@o.OrderDate?.ToString("dd/MM/yyyy")</td>
+                        <td>@o.OrderStatus</td>
+                        <td>@o.TotalAmount?.ToString("N0")</td>
+                        <td>@o.PaymentMethod</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@o.OrderId" class="me-2" title="Sửa">
+                                <i class="fa fa-pencil icon-edit"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@o.OrderId" title="Xóa" onclick="return confirm('Bạn chắc chắn muốn xóa?');">
+                                <i class="fa fa-trash icon-delete"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    stt++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="text-center">Không có dữ liệu.</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <div class="mt-3 d-flex justify-content-end">
+            <button type="submit" class="btn btn-outline" onclick="return confirm('Bạn chắc chắn muốn xóa các đơn hàng đã chọn?')">
+                <i class="fa fa-trash"></i> Xóa chọn
+            </button>
+        </div>
+    </form>
+</div>
+
+@{
+    int totalPages = (int)Math.Ceiling(Model.TotalItems / (double)Model.PageSize);
+}
+@if (totalPages > 1)
+{
+    <nav class="d-flex justify-content-center mt-3" aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link @(i == Model.Page ? "active" : "")"
+                       asp-action="Index" asp-route-page="@i"
+                       asp-route-filterOrderCode="@Model.FilterOrderCode"
+                       asp-route-filterProductName="@Model.FilterProductName"
+                       asp-route-filterCustomer="@Model.FilterCustomer"
+                       asp-route-filterOrderDate="@(Model.FilterOrderDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-filterPaymentMethod="@Model.FilterPaymentMethod"
+                       asp-route-filterStatus="@Model.FilterStatus">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+@section Scripts{
+    <script>
+        document.getElementById("checkAll").onclick = function () {
+            var cbs = document.querySelectorAll('input[name="selectedIds"]');
+            for (var i = 0; i < cbs.length; i++) cbs[i].checked = this.checked;
+        };
+    </script>
+}

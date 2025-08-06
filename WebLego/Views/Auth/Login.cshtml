@@ -1,0 +1,163 @@
+﻿@model WebLego.Models.ViewModel.LoginViewModel
+@{
+    ViewData["NoLayout"] = true;
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<div class="container d-flex justify-content-center align-items-center vh-100 flex-column">
+    <div class="text-center mb-3">
+        <img src="/images/logo_lego_v2.png" alt="PouletLG" height="70" class="me-3" />
+    </div>
+    <h2 class="text-center mb-4">Đăng nhập</h2>
+    <div class="card shadow p-4" style="max-width: 550px; width: 100%; z-index: 1;">
+        <div id="loginErrors" class="text-danger mb-2"></div>
+        <form id="loginForm">
+            <div class="input-wrapper mb-3">
+                <label asp-for="EmailOrPhone" class="form-label"></label>
+                <div class="gradient-border">
+                    <input asp-for="EmailOrPhone" class="form-control custom-input" placeholder="Nhập email hoặc số điện thoại" />
+                </div>
+            </div>
+
+            <div class="input-wrapper mb-3">
+                <label asp-for="UserPassword" class="form-label"></label>
+                <div class="gradient-border d-flex align-items-center">
+                    <input asp-for="UserPassword" class="form-control border-0 p-2 custom-input" type="password" id="passwordInput" placeholder="Nhập mật khẩu" />
+                    <span id="togglePassword" style="cursor: pointer; padding: 0 10px;">
+                        <i class="fas fa-eye" id="eyeIcon"></i>
+                    </span>
+                </div>
+            </div>
+
+            <div class="mb-3 text-end">
+                <a href="@Url.Action("ForgotPassword", "Auth")" style="color: black;">Quên mật khẩu?</a>
+            </div>
+
+            <div class="d-flex justify-content-center">
+                <button type="submit" class="btn custom-login-btn">Đăng nhập</button>
+            </div>
+        </form>
+    </div>
+    <div class="text-center mt-3">
+        <span>Chưa có tài khoản? </span>
+        <a href="@Url.Action("Register", "Auth")" style="color: black; font-weight: 600; text-decoration: underline;">
+            Tạo tài khoản mới!
+        </a>
+    </div>
+    <div class="text-center mt-3">
+        <span>Hoặc</span>
+    </div>
+
+    <div class="mt-3" style="max-width: 300px; width: 100%;">
+        <a class="btn google-login-btn d-flex align-items-center justify-content-between" href="@Url.Action("GoogleLogin", "Auth")">
+            <span class="d-flex align-items-center">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                     alt="Google" width="20" height="20" class="me-2" />
+                <span>Đăng nhập với Google</span>
+            </span>
+            <i class="fas fa-chevron-right"></i>
+        </a>
+    </div>
+</div>
+
+<style>
+    body {
+        height: 100vh;
+        background: linear-gradient(135deg, #f6b17a 0%, #7077a1 100%);
+        padding: 40px;
+    }
+
+    .gradient-border {
+        padding: 2px;
+        border-radius: 5px;
+        background: linear-gradient(90deg, #FECC29 22%, #F5AC50 63%);
+    }
+
+    .custom-input {
+        width: 100%;
+        border: none;
+        padding: 10px;
+        border-radius: 5px;
+        background-color: white;
+        outline: none;
+    }
+
+        .custom-input:focus {
+            box-shadow: none;
+        }
+
+    .custom-login-btn {
+        background-color: #FECC29;
+        border: none;
+        border-radius: 50px;
+        color: black;
+        font-weight: 600;
+        width: 150px;
+        height: 40px;
+    }
+
+        .custom-login-btn:hover {
+            background-color: #f5c400;
+            color: black;
+        }
+
+    #togglePassword, #togglePassword i {
+        background-color: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .google-login-btn {
+        background-color: white;
+        color: black;
+        font-weight: 600;
+        border-radius: 20px;
+        padding: 10px 20px;
+        transition: background-color 0.3s ease;
+    }
+
+        .google-login-btn:hover {
+            background-color: #f1f1f1;
+            text-decoration: none;
+            color: black;
+        }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById("togglePassword").addEventListener("click", function () {
+            const pw = document.getElementById("passwordInput");
+            const icon = document.getElementById("eyeIcon");
+            const type = pw.type === "password" ? "text" : "password";
+            pw.type = type;
+            icon.classList.toggle("fa-eye");
+            icon.classList.toggle("fa-eye-slash");
+        });
+
+        const loginForm = document.getElementById('loginForm');
+        const loginErrors = document.getElementById('loginErrors');
+
+        loginForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            loginErrors.innerText = '';
+            const f = new FormData(loginForm);
+            const payload = {
+                emailOrPhone: f.get('EmailOrPhone'),
+                userPassword: f.get('UserPassword')
+            };
+
+            try {
+                const resp = await fetch('/Auth/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || 'Đăng nhập thất bại');
+                window.location.href = data.redirect;
+            } catch (err) {
+                loginErrors.innerText = err.message;
+            }
+        });
+    </script>
+}
